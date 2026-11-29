@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borang Pembelian Tone Wow</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f8;
+  padding: 18px;
+}
+.container {
+  max-width: 480px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+}
+h2 { text-align: center; color: #1677d2; }
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+input, select, textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.choice {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.choice label {
+  flex: 1;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 0;
+}
+.choice input { width: auto; }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #1677d2;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+.small {
+  color: #666;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Borang Pembelian Tone Wow</h2>
+<p class="small">Sila isi maklumat pesanan anda.</p>
+
+<form id="orderForm">
+<label>Nama penuh seperti dalam IC</label>
+<input id="nama" required placeholder="Nama penuh">
+
+<label>Nombor telefon untuk dihubungi</label>
+<input id="telefon" type="tel" required placeholder="Contoh: 0123456789">
+
+<label>Pilihan nombor SIM</label>
+<div class="choice">
+<label><input type="radio" name="jenis" value="Nombor baharu" checked> Nombor baharu</label>
+<label><input type="radio" name="jenis" value="Kekalkan nombor lama"> Kekalkan nombor lama</label>
+</div>
+
+<div id="portin" hidden>
+<label>Nombor telefon lama</label>
+<input id="nomborLama" type="tel" placeholder="Nombor yang ingin dikekalkan">
+
+<label>Telco sekarang</label>
+<select id="telco">
+<option value="">Pilih telco</option>
+<option>U Mobile</option>
+<option>Maxis</option>
+<option>Hotlink</option>
+<option>CelcomDigi</option>
+<option>YES</option>
+<option>Unifi Mobile</option>
+<option>XOX</option>
+<option>Lain-lain</option>
+</select>
+</div>
+
+<label>Alamat penghantaran penuh</label>
+<textarea id="alamat" required rows="4" placeholder="Nama jalan, kampung, poskod, negeri"></textarea>
+
+<label>Kuantiti SIM</label>
+<input id="kuantiti" type="number" min="1" value="1" required>
+
+<p class="small">Maklumat IC dan pengesahan identiti akan dibuat melalui saluran rasmi Tone Wow.</p>
+
+<button type="submit">HANTAR PESANAN</button>
+</form>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const radios = document.querySelectorAll('input[name="jenis"]');
+radios.forEach(radio => {
+  radio.addEventListener('change', () => {
+    const lama = document.querySelector('input[name="jenis"]:checked').value === 'Kekalkan nombor lama';
+    document.getElementById('portin').hidden = !lama;
+    document.getElementById('nomborLama').required = lama;
+    document.getElementById('telco').required = lama;
+  });
+});
+
+document.getElementById('orderForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const jenis = document.querySelector('input[name="jenis"]:checked').value;
+  const data = {
+    tindakan: "pesanan",
+    nama: document.getElementById('nama').value.trim(),
+    telefon: document.getElementById('telefon').value.trim(),
+    jenis: jenis,
+    nombor_lama: jenis === "Kekalkan nombor lama" ? document.getElementById('nomborLama').value.trim() : "",
+    telco: jenis === "Kekalkan nombor lama" ? document.getElementById('telco').value : "",
+    alamat: document.getElementById('alamat').value.trim(),
+    kuantiti: document.getElementById('kuantiti').value
+  };
+
+  if (tg.initData) {
+    tg.sendData(JSON.stringify(data));
+  } else {
+    alert("Sila buka borang melalui bot Telegram untuk menghantar pesanan.");
+  }
+});
+</script>
+</body>
+</html>
